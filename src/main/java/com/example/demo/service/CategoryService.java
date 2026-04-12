@@ -1,27 +1,50 @@
 package com.example.demo.service;
-package com.example.demo.repository.;
 
 import org.springframework.stereotype.Service;
 
 import com.example.demo.dto.CategoryDto;
+import com.example.demo.entity.Category;
+import com.example.demo.mapper.CategoryMapper;
+import com.example.demo.repository.CategoryRepository;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class CategoryService {
-    //create category
-    public CategoryDto createCategory(CategoryDto categoryDto) {
-        // Logic to save category to the database
-        private CategoryRepository
-         categoryRepository;
 
-        public CategoryDto createCategory(CategoryDto categoryDto) {
-            Category category = categoryRepository.save(categoryDto.toEntity());
-            return categoryDto;
-        }
+    private final CategoryRepository categoryRepository;
 
-        // return categoryDto; // Return the saved category (for simplicity)
+    public CategoryService(CategoryRepository categoryRepository) {
+        this.categoryRepository = categoryRepository;
     }
-   /*  public CategoryDto getCategory(Long id) {
-        // Logic to fetch category from the database
-        return new CategoryDto(); // Return the fetched category (for simplicity)
-    } */
+
+    public CategoryDto createCategory(CategoryDto categoryDto) {
+        Category category = CategoryMapper.toCategoryEntity(categoryDto);
+        Category saved = categoryRepository.save(category);
+        return CategoryMapper.toCategoryDto(saved);
+    }
+
+    public List<CategoryDto> getAllCategories() {
+        return categoryRepository.findAll()
+                .stream()
+                .map(CategoryMapper::toCategoryDto)
+                .collect(Collectors.toList());
+    }
+
+    public CategoryDto getCategoryById(Long id) {
+        return categoryRepository.findById(id)
+                .map(CategoryMapper::toCategoryDto)
+                .orElseThrow(() -> new RuntimeException("Category not found with id: " + id));
+    }
+
+    public CategoryDto getCategoryByName(String name) {
+        return categoryRepository.findByName(name)
+                .map(CategoryMapper::toCategoryDto)
+                .orElseThrow(() -> new RuntimeException("Category not found with name: " + name));
+    }
+
+    public void deleteCategory(Long id) {
+        categoryRepository.deleteById(id);
+    }
 }

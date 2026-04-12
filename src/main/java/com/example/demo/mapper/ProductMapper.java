@@ -1,7 +1,5 @@
 package com.example.demo.mapper;
 
-import java.util.Locale.Category;
-
 import com.example.demo.dto.ProductDto;
 import com.example.demo.entity.Product;
 

@@ -15,6 +15,7 @@ public class CategoryMapper {
         return categoryDto;
     }
 
+    // here we can used library like mapstruct to avoid this boilerplate code
     public static Category toCategoryEntity(CategoryDto categoryDto) {
         if (categoryDto == null) {
             return null;
