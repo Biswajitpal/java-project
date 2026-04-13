@@ -1,5 +1,6 @@
 package com.example.demo.service;
 
+import com.example.demo.ResourceNotFoundException;
 import com.example.demo.repository.CategoryRepository;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -31,7 +32,7 @@ public class ProductService {
     public ProductDto createProduct(ProductDto productDto) {
 
         Category category = categoryRepository.findById(productDto.getCategoryId())
-                .orElseThrow(() -> new RuntimeException("Category not found with id: " + productDto.getCategoryId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Category not found with id: " + productDto.getCategoryId()));
         Product product = ProductMapper.toProductEntity(productDto, category);
         Product saved = productRepository.save(product);
         return ProductMapper.toProductDto(saved);
@@ -40,15 +41,15 @@ public class ProductService {
     public ProductDto getProductById(Long id) {
         return productRepository.findById(id)
                 .map(ProductMapper::toProductDto)
-                .orElseThrow(() -> new RuntimeException("Product not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
     }
 
     public ProductDto updateProduct(Long id, ProductDto productDto) {
         Product existingProduct = productRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
 
         Category category = categoryRepository.findById(productDto.getCategoryId())
-                .orElseThrow(() -> new RuntimeException("Category not found with id: " + productDto.getCategoryId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Category not found with id: " + productDto.getCategoryId()));
 
         existingProduct.setName(productDto.getName());
         existingProduct.setPrice(productDto.getPrice());
@@ -61,7 +62,7 @@ public class ProductService {
 
     public void deleteProduct(Long id) {
         productRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
 
         productRepository.deleteById(id);
     }
