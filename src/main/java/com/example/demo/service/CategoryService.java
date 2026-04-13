@@ -33,6 +33,7 @@ public class CategoryService {
     }
 
     public CategoryDto getCategoryById(Long id) {
+        System.out.println("Received service category id: " + id);
         return categoryRepository.findById(id)
                 .map(CategoryMapper::toCategoryDto)
                 .orElseThrow(() -> new RuntimeException("Category not found with id: " + id));
