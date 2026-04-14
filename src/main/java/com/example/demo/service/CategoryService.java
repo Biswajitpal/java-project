@@ -8,6 +8,7 @@ import com.example.demo.mapper.CategoryMapper;
 import com.example.demo.repository.CategoryRepository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -20,6 +21,10 @@ public class CategoryService {
     }
 
     public CategoryDto createCategory(CategoryDto categoryDto) {
+        Optional<Category> categoryExists = categoryRepository.findByName(categoryDto.getName());
+        if (categoryExists.isPresent()) {
+            throw new RuntimeException("Category already exists with name: " + categoryDto.getName());
+        }
         Category category = CategoryMapper.toCategoryEntity(categoryDto);
         Category saved = categoryRepository.save(category);
         return CategoryMapper.toCategoryDto(saved);
