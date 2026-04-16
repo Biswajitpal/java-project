@@ -1,20 +1,53 @@
 package com.example.demo.security;
 
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
+@Configuration
+@EnableWebSecurity
+// @EnableMethodSecurity(prePostEnabled = true)
 public class SecurityConfig {
     
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
          http
             .csrf().disable()
             .authorizeHttpRequests()
-                .antMatchers("/api/**").permitAll() // Allow all requests to /api/**
-                .anyRequest().authenticated() // Require authentication for any other request
+                .requestMatchers("/api/**").permitAll()
+                .anyRequest().authenticated()
             .and()
-            .httpBasic(); // Use basic authentication
+            .httpBasic();
         return http.build();
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public UserDetailsService userDetailsService() {
+        UserDetails admin = User.builder()
+            .username("admin")
+            .password(passwordEncoder().encode("admin"))
+            .roles("ADMIN")
+            .build();
+
+        UserDetails saller = User.builder()
+            .username("saller")
+            .password(passwordEncoder().encode("saller"))
+            .roles("SALLER")
+            .build();
+        return new InMemoryUserDetailsManager(admin, saller);
     }
 }

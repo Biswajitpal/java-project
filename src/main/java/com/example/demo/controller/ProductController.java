@@ -11,6 +11,7 @@ import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -39,6 +40,7 @@ public class ProductController {
     
     @Operation(summary = "Create a new product")
     @ApiResponse(responseCode = "201", description = "Product created successfully")
+    @PreAuthorize("hasAuthority('ROLE_SELLER')") // Only allow users with the SELLER role to create products
     @PostMapping
     public ResponseEntity<ProductDto> postMethodName(@RequestBody ProductDto entity) {
         System.out.println("Received controller product: " + entity);    
